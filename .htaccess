@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "\.(sql|md)$">
+    Deny from all
+</FilesMatch>
