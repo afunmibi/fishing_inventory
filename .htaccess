@@ -1,4 +1,28 @@
-Options -Indexes
-<FilesMatch "\.(sql|md)$">
-    Deny from all
+# FishCool Co. — Production Apache Security Configuration
+Options -Indexes -MultiViews
+ServerSignature Off
+
+# Block direct access to sensitive files and dotfiles
+<FilesMatch "(^\.|^(config|deploy-check)\.php$|\.(sql|md|log|json|env|bak|ini|sh|yml|yaml)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
 </FilesMatch>
+
+# Block direct web access to internal directories (inc, models, sql, logs)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^(inc|models|sql|logs)(/|$) - [F,L,NC]
+</IfModule>
+
+# Strip X-Powered-By & reinforce security headers for static assets
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

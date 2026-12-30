@@ -12,7 +12,8 @@ class Database {
     public function query($sql, $params = []) {
         $stmt = $this->db->prepare($sql);
         if (!$stmt) {
-            throw new RuntimeException('SQL prepare failed: ' . $this->db->error);
+            error_log('[FishCool SQL Prepare] ' . $this->db->error . ' | Query: ' . $sql);
+            throw new RuntimeException(IS_PROD ? 'A database error occurred. Please try again.' : 'SQL prepare failed: ' . $this->db->error);
         }
         if (!empty($params)) {
             $types = '';
@@ -26,7 +27,8 @@ class Database {
             $stmt->bind_param($types, ...$references);
         }
         if (!$stmt->execute()) {
-            throw new RuntimeException('SQL execution failed: ' . $stmt->error);
+            error_log('[FishCool SQL Exec] ' . $stmt->error . ' | Query: ' . $sql);
+            throw new RuntimeException(IS_PROD ? 'Unable to complete database operation.' : 'SQL execution failed: ' . $stmt->error);
         }
         return $stmt;
     }
@@ -47,7 +49,7 @@ class Database {
     }
 
     public function insert($sql, $params = []) {
-        $stmt = $this->query($sql, $params);
+        $this->query($sql, $params);
         return $this->db->insert_id;
     }
 

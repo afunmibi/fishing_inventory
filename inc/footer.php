@@ -1,5 +1,5 @@
 <?php if (isLoggedIn()): ?>
-        </div>
+        </main>
     </div>
 </div>
 <?php else: ?>
